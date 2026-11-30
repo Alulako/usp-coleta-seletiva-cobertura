@@ -1,0 +1,60 @@
+﻿area;id;papel;referencia;via_predio_osm;no_rede_osm;latitude;longitude;afastamento_perimetro_m
+C1;C1-D01;demanda;Caaso;45190435;13150605054;-22.0069081;-47.8965927;1.7
+C1;C1-D02;demanda;Bloco C - Salas de aula EESC;45190442;2575394588;-22.0064993;-47.8957604;6.8
+C1;C1-D03;demanda;Biblioteca da EESC;45190444;7164732811;-22.0074178;-47.8956474;10.6
+C1;C1-D04;demanda;Instituto de Arquitetura e Urbanismo;45190452;660749711;-22.0029595;-47.8983513;8.9
+C1;C1-D05;demanda;Biblioteca Achile Bassi - Bloco 2;51782619;505825397;-22.0077672;-47.8952155;16.3
+C1;C1-D06;demanda;Biblioteca Johannes Rúdiger Lechat;51844355;505911017;-22.0049003;-47.8983251;15.1
+C1;C1-D07;demanda;Ginásio de Esporte USP;51844369;494230820;-22.0051641;-47.8960672;10.5
+C1;C1-D08;demanda;Departamento de Engenharia Elétrica - SEL;51844375;662567414;-22.0060068;-47.8975765;7.2
+C1;C1-D09;demanda;Departamento de Engenharia Mecânica;51844390;5389582373;-22.0079744;-47.8980116;13.0
+C1;C1-D10;demanda;Departamento de Hidráulica e Saneamento - SHS;51846265;494230878;-22.0089886;-47.8959439;3.4
+C1;C1-D11;demanda;Departamento de Engenharia de Produção;51846271;2380519011;-22.0097533;-47.8964197;5.7
+C1;C1-D12;demanda;Auditório Sérgio Mascarenhas;51846274;2380519013;-22.0095469;-47.8964358;34.4
+C1;C1-D13;demanda;Anfiteatro Jorge Caron;51846282;5257516335;-22.0083256;-47.8966361;17.7
+C1;C1-D14;demanda;Laboratórios de Ensino de Física;662789459;5389582373;-22.0079744;-47.8980116;8.2
+C1;C1-D15;demanda;Bandejão;45190436;573462613;-22.0069104;-47.8967428;23.8
+C1;C1-J01;candidato;Entorno de Caaso;;13150605054;-22.0069081;-47.8965927;
+C1;C1-J02;candidato;Entorno de Bloco C - Salas de aula EESC;;2575394588;-22.0064993;-47.8957604;
+C1;C1-J03;candidato;Entorno de Biblioteca da EESC;;7164732811;-22.0074178;-47.8956474;
+C1;C1-J04;candidato;Entorno de Instituto de Arquitetura e Urbanismo;;660749711;-22.0029595;-47.8983513;
+C1;C1-J05;candidato;Entorno de Biblioteca Achile Bassi - Bloco 2;;505825397;-22.0077672;-47.8952155;
+C1;C1-J06;candidato;Entorno de Biblioteca Johannes Rúdiger Lechat;;505911017;-22.0049003;-47.8983251;
+C1;C1-J07;candidato;Entorno de Ginásio de Esporte USP;;494230820;-22.0051641;-47.8960672;
+C1;C1-J08;candidato;Entorno de Departamento de Engenharia Elétrica - SEL;;662567414;-22.0060068;-47.8975765;
+C1;C1-J09;candidato;Entorno de Departamento de Engenharia Mecânica / Laboratórios de Ensino de Física;;5389582373;-22.0079744;-47.8980116;
+C1;C1-J10;candidato;Entorno de Departamento de Hidráulica e Saneamento - SHS;;494230878;-22.0089886;-47.8959439;
+C1;C1-J11;candidato;Entorno de Departamento de Engenharia de Produção;;2380519011;-22.0097533;-47.8964197;
+C1;C1-J12;candidato;Entorno de Auditório Sérgio Mascarenhas;;2380519013;-22.0095469;-47.8964358;
+C1;C1-J13;candidato;Entorno de Anfiteatro Jorge Caron;;5257516335;-22.0083256;-47.8966361;
+C1;C1-J14;candidato;Entorno de Bandejão;;573462613;-22.0069104;-47.8967428;
+C1;C1-J15;candidato;Percurso entre C1-D01 e C1-D02;;7229272780;-22.0065048;-47.8964594;
+C1;C1-J16;candidato;Percurso entre C1-D01 e C1-D03;;498498698;-22.0071797;-47.8964177;
+C1;C1-J17;candidato;Percurso entre C1-D01 e C1-D05;;7164732798;-22.0071703;-47.8955938;
+C1;C1-J18;candidato;Percurso entre C1-D01 e C1-D08;;779155112;-22.0068041;-47.8973946;
+C1;C1-J19;candidato;Percurso entre C1-D01 e C1-D09;;6597474683;-22.0074061;-47.8972658;
+C1;C1-J20;candidato;Percurso entre C1-D01 e C1-D10;;498498697;-22.0078878;-47.8963932;
+C1;C1-J21;candidato;Percurso entre C1-D02 e C1-D03;;2333320531;-22.0066797;-47.8953781;
+C1;C1-J22;candidato;Percurso entre C1-D02 e C1-D07;;330073747;-22.0061301;-47.8951909;
+C1;C1-J23;candidato;Percurso entre C1-D03 e C1-D05;;505825399;-22.007228;-47.8952403;
+C1;C1-J24;candidato;Percurso entre C1-D03 e C1-D10;;494230879;-22.0078695;-47.8959749;
+C1;C1-J25;candidato;Percurso entre C1-D06 e C1-D08;;505910984;-22.0052531;-47.897576;
+C1;C1-J26;candidato;Percurso entre C1-D09 e C1-D13;;498498696;-22.0079236;-47.8970321;
+C1;C1-J27;candidato;Percurso entre C1-D10 e C1-D11;;2380519018;-22.0090296;-47.8965055;
+C2;C2-D01;demanda;Bloco Didático;97570177;2485497816;-22.0020391;-47.9313556;0.0
+C2;C2-D02;demanda;Biblioteca Campus II;97570190;1129602666;-22.0010486;-47.9319657;8.3
+C2;C2-D03;demanda;Departamento de Engenharia Aeronáutica;97570206;6656308494;-22.0050466;-47.9331997;2.4
+C2;C2-D04;demanda;Departamento de Engenharia de Materiais e Manufatura;97570211;12922068447;-22.0048267;-47.9317253;3.9
+C2;C2-D05;demanda;Engenharia Ambiental;97570237;1129602525;-22.003005;-47.9283024;0.0
+C2;C2-D06;demanda;Instituto de Química de São Carlos;97570240;842045918;-22.0029079;-47.9287443;24.7
+C2;C2-D07;demanda;Restaurante Universitário;97570262;1129602601;-22.001129;-47.9332082;0.0
+C2;C2-D08;demanda;Engenharia de Computação;240827238;2485497811;-22.0023756;-47.9317841;4.7
+C2;C2-J01;candidato;Entorno de Bloco Didático;;2485497816;-22.0020391;-47.9313556;
+C2;C2-J02;candidato;Entorno de Biblioteca Campus II;;1129602666;-22.0010486;-47.9319657;
+C2;C2-J03;candidato;Entorno de Departamento de Engenharia Aeronáutica;;6656308494;-22.0050466;-47.9331997;
+C2;C2-J04;candidato;Entorno de Departamento de Engenharia de Materiais e Manufatura;;12922068447;-22.0048267;-47.9317253;
+C2;C2-J05;candidato;Entorno de Engenharia Ambiental;;1129602525;-22.003005;-47.9283024;
+C2;C2-J06;candidato;Entorno de Instituto de Química de São Carlos;;842045918;-22.0029079;-47.9287443;
+C2;C2-J07;candidato;Entorno de Restaurante Universitário;;1129602601;-22.001129;-47.9332082;
+C2;C2-J08;candidato;Entorno de Engenharia de Computação;;2485497811;-22.0023756;-47.9317841;
+C2;C2-J09;candidato;Percurso entre C2-D02 e C2-D07;;1129601903;-22.0006261;-47.9329042;

@@ -1,0 +1,452 @@
+\documentclass[12pt,oneside,a4paper,english,brazilian]{abntex2}
+
+% Projeto gráfico da Tarefa 5
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\renewcommand{\arraystretch}{1.15}
+\definecolor{azul}{HTML}{144B63}
+\definecolor{laranja}{HTML}{A94019}
+
+\hypersetup{
+  pdftitle={Otimização da localização de lixeiras de coleta seletiva na USP de São Carlos por meio do problema de cobertura},
+  pdfauthor={Equipe do projeto},
+  pdfsubject={Trabalho final de SME0510 - Introdução à Pesquisa Operacional (2026)},
+  colorlinks=false,
+  pdfborder={0 0 0}
+}
+
+\setlrmarginsandblock{3cm}{2cm}{*}
+\setulmarginsandblock{3cm}{2cm}{*}
+\setheaderspaces{*}{\dimexpr1cm-12pt\relax}{*}
+\checkandfixthelayout[fixed]
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\OnehalfSpacing
+\setlist[itemize]{leftmargin=1.25cm,itemsep=0.35em,topsep=0.5em}
+% Respiro entre o fim do capítulo anterior e os títulos seguintes.
+\setbeforesecskip{1.6\onelineskip}
+\setaftersecskip{0.9\onelineskip}
+\setbeforesubsecskip{1.2\onelineskip}
+\setaftersubsecskip{0.65\onelineskip}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+% Seção principal ligeiramente maior que a subseção.
+\setsecheadstyle{\normalfont\large\bfseries}
+\setsubsecheadstyle{\normalfont\normalsize\bfseries}
+\renewcommand{\printtoctitle}[1]{\centering\normalfont\large\bfseries\MakeUppercase{#1}}
+% O abnTeX2 utiliza fonte sem serifa nas entradas do sumário por padrão.
+% Forçamos a mesma família romana newtxtext usada no corpo do texto.
+\renewcommand{\cftsectionfont}{\normalfont\rmfamily\normalsize\bfseries}
+\renewcommand{\cftsectionpagefont}{\normalfont\rmfamily\normalsize\bfseries}
+\renewcommand{\cftsubsectionfont}{\normalfont\rmfamily\normalsize}
+\renewcommand{\cftsubsectionpagefont}{\normalfont\rmfamily\normalsize}
+\makepagestyle{tarefaabnt}
+\makeevenhead{tarefaabnt}{}{}{{\footnotesize\thepage}}
+\makeoddhead{tarefaabnt}{}{}{{\footnotesize\thepage}}
+\makeevenfoot{tarefaabnt}{}{}{}
+\makeoddfoot{tarefaabnt}{}{}{}
+
+\newcommand{\arquivo}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{DOI: \nolinkurl{#1}}
+\newcommand{\consultaonline}[1]{Disponível em: \url{#1}. Acesso em: 29 nov. 2026.}
+\newcommand{\notamapa}[1]{{\footnotesize\noindent#1\par}}
+\newcommand{\legenda}{\notamapa{\textcolor{azul}{Anel e rótulo D} representam a demanda. \textcolor{laranja}{Ponto e rótulo J} marcam a estação selecionada. Pontos cinza indicam os demais candidatos. As linhas azuis mostram os percursos atribuídos e as cinza, a rede considerada.}}
+\newcommand{\fonteMapa}{\notamapa{Fonte: elaboração própria com dados de \href{https://www.openstreetmap.org/copyright}{© colaboradores do OpenStreetMap (2026)}, sob ODbL.}}
+
+\begin{document}
+\selectlanguage{brazilian}
+\frenchspacing
+\pretextual
+
+\begin{capa}
+\begin{center}
+{\normalsize\bfseries Instituto de Ciências Matemáticas e de Computação\par}
+\vspace{0.20cm}
+{\normalsize Universidade de São Paulo\par}
+\vspace{0.20cm}
+{\normalsize SME0510 -- Introdução à Pesquisa Operacional (2026)\par}
+\vspace{1.20cm}
+\includegraphics[width=0.60\textwidth]{Figuras/ICMC-USP-logo.pdf}
+\vspace{1.35cm}
+
+{\normalsize Equipe do projeto\par}
+\vfill
+{\normalsize\bfseries OTIMIZAÇÃO DA LOCALIZAÇÃO DE LIXEIRAS DE COLETA SELETIVA NA USP DE SÃO CARLOS POR MEIO DO PROBLEMA DE COBERTURA\par}
+\vfill
+{\normalsize\bfseries São Carlos -- SP\par}
+{\normalsize 2026\par}
+\end{center}
+\end{capa}
+
+\begin{folhaderosto}
+\begin{center}
+Equipe do projeto
+\vfill
+\textbf{OTIMIZAÇÃO DA LOCALIZAÇÃO DE LIXEIRAS DE COLETA SELETIVA NA USP DE SÃO CARLOS POR MEIO DO PROBLEMA DE COBERTURA}
+\vfill
+\hspace{0.50\textwidth}
+\begin{minipage}{0.50\textwidth}
+\SingleSpacing
+Relatório final apresentado para avaliação na disciplina SME0510 -- Introdução à Pesquisa Operacional (2026), do Instituto de Ciências Matemáticas e de Computação da Universidade de São Paulo.
+
+\vspace{\baselineskip}
+Professora: Maristela Oliveira dos Santos.
+\end{minipage}
+\vfill
+São Carlos -- SP\\
+2026
+\end{center}
+\end{folhaderosto}
+
+\pdfbookmark[0]{Resumo}{resumo}
+\begin{center}
+\textbf{RESUMO}
+\end{center}
+\noindent
+Este trabalho estuda onde instalar estações de coleta seletiva nas Áreas 1 e 2 do campus da USP em São Carlos. O objetivo é encontrar o menor número de estações para que cada ponto de demanda escolhido tenha uma estação a até \(R\) metros de caminhada. Selecionamos 23 edifícios, entre prédios de aula, bibliotecas, restaurantes universitários e espaços de convivência, e geramos 36 locais candidatos a partir de dados do OpenStreetMap. As distâncias a pé foram calculadas pelo algoritmo de Dijkstra sobre a rede de vias e caminhos mapeados. O problema foi modelado como cobertura de conjuntos com variáveis binárias e resolvido em Python com o solver HiGHS, e os resultados foram comparados aos de uma heurística construtiva gulosa com fase de melhoria. Nos cinco limites testados, de 50 a 250 m, o mínimo total caiu de 20 para 9 estações. Com 150 m, foram necessárias sete estações na Área 1 e cinco na Área 2. No campus, a heurística empatou com o solver nos dez cenários, e a relaxação linear confirmou que esses valores são ótimos. Em malhas sintéticas maiores, porém, a heurística chegou a usar 43\% mais estações que o ótimo. Os locais indicados servem como ponto de partida para uma vistoria em campo, que deve confirmar acessos, calçadas e o trajeto da equipe de coleta.
+
+\medskip\noindent\textbf{Palavras-chave:} coleta seletiva; cobertura de conjuntos; localização de instalações; programação inteira.
+
+\clearpage
+\pdfbookmark[0]{Abstract}{abstract}
+\begin{otherlanguage}{english}
+\begin{center}
+\textbf{ABSTRACT}
+\end{center}
+\noindent
+This work studies where to place recycling stations in Areas 1 and 2 of the University of São Paulo campus in São Carlos. The goal is to find the minimum number of stations such that every selected demand point has a station within \(R\) meters of walking. We selected 23 buildings, including classroom buildings, libraries, university restaurants and common areas, and generated 36 candidate sites from OpenStreetMap data. Walking distances were computed with Dijkstra's algorithm on the network of mapped streets and footpaths. The problem was modeled as a binary set covering problem, solved in Python with the HiGHS solver, and compared with a greedy constructive heuristic followed by an improvement phase. Across the five tested limits, from 50 to 250 meters, the total minimum fell from 20 to 9 stations. With 150 meters, seven stations were needed in Area 1 and five in Area 2. On the campus instances, the heuristic matched the solver in all ten scenarios, and the linear relaxation confirmed that these values are optimal. On larger synthetic grids, however, the heuristic used up to 43\% more stations than the optimum. The selected sites are a starting point for a field survey, which should confirm access, sidewalks and the route of the collection team.
+
+\medskip\noindent\textbf{Keywords:} recycling; set covering; facility location; integer programming.
+\end{otherlanguage}
+
+\clearpage
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+\pagestyle{tarefaabnt}
+
+\section{Introdução}
+Uma pessoa que sai do bandejão com uma embalagem reciclável pode encontrar uma lixeira no caminho ou precisar se desviar para descartá-la. A localização das estações define essa caminhada. Para a equipe de coleta, cada estação também é um ponto a mais para atender.
+
+A coleta seletiva faz parte da Política Nacional de Resíduos Sólidos (Brasil, 2010) e é uma das práticas do Programa USP Recicla em São Carlos (Leme; Martins; Brandão, 2012). A Política Ambiental da USP também prevê um plano de gestão ambiental para os campi (Universidade de São Paulo, 2018).
+
+O objetivo deste trabalho é determinar o menor número de estações de coleta seletiva para que todos os pontos escolhidos tenham uma estação a até \(R\) metros de caminhada. Estudamos as Áreas 1 e 2 da USP São Carlos, chamadas C1 e C2. Para cinco limites de caminhada, calculamos quantas estações são necessárias para atender todos os pontos escolhidos e comparamos as soluções do HiGHS com as de uma heurística gulosa. Os mapas mostram onde ficam as estações selecionadas no cenário de 150 m.
+
+\subsection{Revisão da literatura}
+Toregas \emph{et al.}\ (1971) propuseram a cobertura de conjuntos para localizar serviços de emergência. Nesse modelo, cada demanda deve alcançar uma instalação dentro de um limite de tempo ou distância, e o objetivo é abrir o menor número possível de instalações. A mesma estrutura aparece nos exemplos de bombeiros e ambulâncias de Arenales \emph{et al.}\ (2007). No campus, o limite é a distância de caminhada até uma estação de coleta.
+
+Church e ReVelle (1974) formularam a máxima cobertura, que permite estimar quanto da demanda pode ser atendido quando a quantidade de instalações já está fixada. Aqui, a exigência é cobrir todos os pontos selecionados, e a quantidade de estações é o resultado do modelo.
+
+Em Ilorin, na Nigéria, Aremu \emph{et al.}\ (2012) combinaram dados geográficos, \(p\)-medianas e análise multicritério para localizar recipientes de resíduos. A análise usou medições de geração de lixo e dados da operação dos caminhões. No campus, definimos a demanda pelos edifícios da amostra, pois o estudo não dispõe dessas medições.
+
+Nevrlý \emph{et al.}\ (2021) analisaram a localização de contêineres considerando a distância média de caminhada e os custos de instalação e coleta. Neste trabalho, o limite vale para cada ponto de demanda, e o custo de instalação é representado pelo número de estações.
+
+\clearpage
+\section{Definição do problema e modelagem matemática}
+\subsection{Definição do problema}
+Consideramos duas redes independentes de estações externas, uma em cada área do campus. Uma estação é um conjunto de lixeiras para a separação dos recicláveis. Cada ponto de demanda representa o acesso externo aproximado de um edifício escolhido, e cada local candidato recebe a decisão de ter ou não uma estação.
+
+Escolhemos os edifícios pelo tipo de uso: prédios de aula, bibliotecas, os restaurantes universitários das duas áreas, o ginásio e espaços de convivência, que são os lugares com maior entrada e saída de pessoas ao longo do dia. A lista completa está no arquivo \arquivo{pontos.csv}.
+
+Adotamos três simplificações. O custo de instalação é o mesmo em qualquer candidato, nenhuma estação lota, e todos os edifícios têm a mesma exigência de cobertura, independentemente do movimento. Também não consideramos as lixeiras que já existem, ou seja, o modelo planeja a rede do zero. Como nenhuma estação de uma área atende a outra e não há orçamento em comum, as duas áreas podem ser resolvidas separadamente.
+
+Testamos limites de caminhada de 50, 100, 150, 200 e 250 m. Os mapas detalham o cenário de 150 m para mostrar onde ficariam as estações se o limite fosse de cerca de dois minutos de caminhada em um sentido. Essa estimativa usa 1,3 m/s como velocidade de referência. O mesmo modelo permite comparar esse cenário com limites mais curtos e mais longos.
+
+\subsection{Formulação matemática}
+A formulação vale para cada área separadamente. Uma demanda é atendida quando existe uma estação a uma distância de até \(R\) pela rede de caminhos, com igualdade admitida. O Quadro 1 define os símbolos.
+
+\begin{SingleSpacing}
+\noindent Quadro 1 -- Notação do modelo\par\smallskip
+\noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Símbolo & Definição\\
+\midrule
+\(I\), \(i\in I\) & Conjunto e índice dos pontos de demanda.\\
+\(J\), \(j\in J\) & Conjunto e índice dos locais candidatos a receber uma estação.\\
+\(R\) & Distância máxima de caminhada admitida no cenário, em metros.\\
+\(d_{ij}\) & Distância, em metros, do menor percurso na rede entre a demanda \(i\) e o candidato \(j\). Sem percurso, assume-se \(d_{ij}=+\infty\).\\
+\(a_{ij}\) & Parâmetro de cobertura. Vale \(1\) quando \(d_{ij}\le R\) e \(0\) nos demais casos.\\
+\(x_j\) & Variável binária. Vale \(1\) se o candidato \(j\) for escolhido e \(0\) nos demais casos.\\
+\bottomrule
+\end{tabularx}
+\notamapa{Fonte: elaboração própria (2026).}
+\end{SingleSpacing}
+
+\begin{align}
+\min \quad & \sum_{j\in J}x_j \label{eq:obj}\\
+\text{sujeito a}\quad & \sum_{j\in J}a_{ij}x_j \ge 1 && \forall i\in I \label{eq:cob}\\
+& x_j\in\{0,1\} && \forall j\in J. \label{eq:bin}
+\end{align}
+
+É o modelo de cobertura de conjuntos visto em aula (Arenales \emph{et al.}, 2007), com custo \(c_j=1\) para todos os candidatos. Por isso a função objetivo \eqref{eq:obj} simplesmente conta as estações instaladas. A restrição \eqref{eq:cob} exige que cada demanda tenha ao menos uma estação escolhida ao seu alcance. Uma estação pode atender várias demandas, e nada impede que uma demanda tenha duas estações por perto, por isso o sinal é \(\ge\). O domínio \eqref{eq:bin} diz que cada estação é instalada inteira ou não é instalada. Como a capacidade é considerada suficiente, depois de resolver o modelo basta atribuir cada demanda à estação escolhida mais próxima.
+
+\subsection{Propriedades do modelo}
+Se uma demanda tiver \(a_{ij}=0\) para todos os candidatos, a instância é inviável. Se toda demanda tiver ao menos um candidato ao alcance, abrir todos os candidatos já é uma solução viável. Nas instâncias do campus, o nó de cada demanda também é candidato, então todos os cenários têm solução, mesmo que em alguns deles seja preciso instalar a estação na própria porta do prédio.
+
+Quando \(R\) aumenta, todos os pares que estavam cobertos continuam cobertos. Assim, o conjunto de soluções viáveis só cresce, e o mínimo de estações pode cair ou ficar igual, mas nunca subir. Como os candidatos de uma área não servem à outra, o mínimo total é a soma dos mínimos de cada área. Por fim, o modelo determina a quantidade mínima de estações, mas pode haver mais de um conjunto de locais que atinge essa quantidade.
+
+\clearpage
+\section{Dados e estimativa das distâncias}
+\subsection{Seleção das demandas e dos candidatos}
+A página de localização da Prefeitura do Campus (Universidade de São Paulo, [202-?]) foi usada para identificar as Áreas 1 e 2, mas a geometria dos edifícios e a rede de caminhos usadas no modelo vieram de recortes do OpenStreetMap obtidos em 29 de novembro de 2026 (OpenStreetMap Contributors, 2026). Selecionamos 15 edifícios no C1 e 8 no C2 pelos nomes mapeados. O arquivo \arquivo{pontos.csv} registra os identificadores e as coordenadas.
+
+Cada edifício foi representado pelo nó da rede de caminhos mais próximo do seu contorno. Registramos a distância entre esse nó e o contorno para ter uma ideia do erro da aproximação. Os maiores afastamentos foram de 34,4 m, no Auditório Sérgio Mascarenhas (C1), e de 24,7 m, no IQSC (C2). No C1, Engenharia Mecânica e Laboratórios de Ensino de Física ficaram com o mesmo nó.
+
+Todos os nós de demanda entraram como candidatos. Para ter também opções no meio do caminho, onde uma única estação pode servir a dois prédios, procuramos, para cada par de demandas a uma distância entre 60 e 300 m pela rede, o nó mais próximo da metade do percurso entre elas. Abaixo de 60 m, o próprio nó de demanda já serve aos dois prédios; acima de 300 m, o ponto médio ficaria a mais de 150 m de cada um. O nó foi acrescentado apenas se estivesse a pelo menos 25 m em linha reta dos candidatos já cadastrados, para evitar candidatos praticamente repetidos. Essa regra gerou 27 candidatos no C1 e 9 no C2. Esses pontos indicam trechos de via onde se pode estudar uma instalação; o local exato depende de vistoria.
+
+\subsection{Rede de circulação a pé}
+As vias mapeadas formam um grafo não orientado \(G=(V,E)\), em que os vértices são nós do mapa e as arestas ligam nós consecutivos de uma mesma via. Entraram caminhos de pedestres, escadas, vias de serviço e algumas classes de ruas. Retiramos trechos marcados como privados, proibidos a pedestres ou internos aos prédios, além de entradas de garagem (\emph{driveway}). Usamos a maior componente conexa de cada recorte, que pode incluir ruas do entorno do campus.
+
+As coordenadas foram convertidas para metros por uma projeção equiretangular local, e o peso de cada aresta é a distância entre seus dois nós. Com o algoritmo de Dijkstra (1959), calculamos o menor caminho de cada demanda até cada candidato. As matrizes resultantes estão em \arquivo{distancias\_C1.csv} e \arquivo{distancias\_C2.csv}.
+
+\clearpage
+\section{Experimentos computacionais}
+\subsection{Implementação e verificação}
+Usamos Python 3.12.4, NumPy 2.4.6 e SciPy 1.17.1. O método exato resolve o modelo \eqref{eq:obj}--\eqref{eq:bin} com o solver HiGHS, chamado pela função \arquivo{scipy.optimize.milp}, que trabalha com branch-and-bound, pré-processamento e cortes. Pedimos gap de otimalidade zero. O código do campus está em \arquivo{estudo\_campus.py} e os testes com instâncias sintéticas, em \arquivo{Cobertura\_USP\_simulado.ipynb}.
+
+Para comparar, implementamos uma heurística construtiva gulosa, como a vista em aula. Começando sem estações, a cada passo escolhemos o candidato que cobre mais demandas ainda descobertas (no empate, o de menor índice) e paramos quando todas estão cobertas. Como as escolhas não são revistas, pode sobrar estação. Por isso, uma fase de melhoria percorre as estações escolhidas de trás para frente e retira as que podem sair sem deixar nenhuma demanda descoberta.
+
+Para conferir os resultados, usamos os limitantes estudados em aula. Em um problema de minimização, qualquer solução viável fornece um limitante superior (primal) para o ótimo, e a relaxação linear, que troca \(x_j\in\{0,1\}\) por \(0\le x_j\le 1\), fornece um limitante inferior (dual). Como o número de estações é inteiro, o ótimo é pelo menos o valor da relaxação arredondado para cima. Se esse valor arredondado for igual ao número de estações do guloso, a solução gulosa está provada ótima, sem depender do solver. A relaxação foi resolvida com \arquivo{scipy.optimize.linprog}. O código também confere, em cada cenário, se todas as demandas têm uma estação ao alcance e se o comprimento dos caminhos reconstruídos bate com a matriz de distâncias. Os tempos informados são a mediana de 20 execuções no campus e de 10 nas malhas sintéticas, e variam um pouco a cada vez que o código é rodado.
+
+\subsection{Instâncias sintéticas}
+Antes do campus, testamos os métodos em malhas retangulares geradas por nós. Cada malha tem caminhos com 50 m entre interseções vizinhas. Toda interseção é uma demanda, e só as interseções com soma par de linha e coluna podem receber estação, como as casas de uma mesma cor em um tabuleiro de xadrez. A distância a pé é o número de quarteirões percorridos na horizontal e na vertical, vezes 50 m. Não há sorteio, então as instâncias são sempre as mesmas. Também rodamos \(R=0\), que é inviável porque metade das interseções não pode receber estação, e o código detectou isso nas quatro malhas. Na malha 3\(\times\)4, os quatro cenários também foram conferidos por enumeração total.
+
+\noindent\begin{minipage}{\textwidth}
+\SingleSpacing
+\noindent Tabela 1 -- Malhas sintéticas: relaxação linear, ótimo, guloso e tempo do HiGHS\par\smallskip
+{\small
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Malha & Demandas & Candidatos & \(R\) (m) & Relaxação & Ótimo & Guloso & Excesso & Tempo (ms)\\
+\midrule
+3\(\times\)4 & 12 & 6 & 50 & 6,00 & 6 & 6 & 0 & 2,6\\
+ & & & 100 & 2,00 & 2 & 2 & 0 & 2,8\\
+ & & & 150 & 1,00 & 1 & 1 & 0 & 2,7\\
+\midrule
+5\(\times\)6 & 30 & 15 & 50 & 15,00 & 15 & 15 & 0 & 2,9\\
+ & & & 100 & 5,00 & 5 & 6 & 1 (20\%) & 18,7\\
+ & & & 150 & 3,00 & 3 & 3 & 0 & 17,5\\
+\midrule
+9\(\times\)10 & 90 & 45 & 50 & 45,00 & 45 & 45 & 0 & 3,2\\
+ & & & 100 & 13,50 & 14 & 16 & 2 (14\%) & 117,4\\
+ & & & 150 & 6,67 & 7 & 10 & 3 (43\%) & 42,2\\
+\midrule
+15\(\times\)16 & 240 & 120 & 50 & 120,00 & 120 & 120 & 0 & 4,2\\
+ & & & 100 & 33,64 & 35 & 42 & 7 (20\%) & 811,4\\
+ & & & 150 & 16,33 & 17 & 23 & 6 (35\%) & 698,6\\
+\bottomrule
+\end{tabular*}
+}
+\notamapa{Fonte: elaboração própria (2026).}
+\end{minipage}
+\medskip
+
+Com 50 m, cada candidato precisa da própria estação, porque os outros candidatos ficam a pelo menos 100 m dele, e os dois métodos coincidem. A diferença aparece nos raios maiores e cresce com o tamanho da malha: o guloso usou 20\% mais estações na malha 5\(\times\)6 com 100 m e 43\% mais na 9\(\times\)10 com 150 m. Isso acontece porque ele escolhe olhando só o ganho do passo atual e nunca volta atrás. A fase de melhoria tira estações que sobraram, mas não troca nenhuma de lugar. O notebook traz ainda um exemplo pequeno, com seis demandas, em que o guloso escolhe três estações quando duas bastariam.
+
+A relaxação linear mostra quando o problema fica mais difícil. Nas malhas pequenas ela já deu o próprio valor ótimo. Nas maiores apareceram valores fracionários. Na malha 9\(\times\)10 com 150 m, a relaxação vale 6,67, o que já garante pelo menos 7 estações, exatamente o ótimo. Na 15\(\times\)16 com 100 m, porém, ela vale 33,64 e garante só 34, e o branch-and-bound precisou mostrar que o mínimo é 35. O tempo do HiGHS foi de poucos milissegundos nas malhas pequenas a cerca de 0,8 s na maior.
+
+\clearpage
+\subsection{Resultados no campus}
+\noindent\begin{minipage}{\textwidth}
+\SingleSpacing
+\noindent Tabela 2 -- Número de estações por método e maior caminhada da solução exata no campus\par\smallskip
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{HiGHS (estações)} & \multicolumn{2}{c}{Guloso (estações)}
+& \multicolumn{2}{c}{Maior caminhada (m)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+\(R\) (m) & C1 & C2 & Total & C1 & C2 & C1 & C2\\
+\midrule
+50  & 12 & 8 & 20 & 12 & 8 & 30,1 & 0,0\\
+100 & 7  & 6 & 13 & 7  & 6 & 88,8 & 67,0\\
+\textbf{150} & \textbf{7} & \textbf{5} & \textbf{12} & 7 & 5 & \textbf{147,2} & \textbf{107,6}\\
+200 & 5  & 5 & 10 & 5  & 5 & 188,4 & 107,6\\
+250 & 4  & 5 & 9  & 4  & 5 & 244,2 & 107,6\\
+\bottomrule
+\end{tabular*}
+\notamapa{Fonte: elaboração própria (2026).}
+\end{minipage}
+\medskip
+
+\noindent\begin{minipage}{\textwidth}
+\SingleSpacing
+\noindent Figura 1 -- Número mínimo de estações em função do limite de caminhada
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=5.2cm,
+  xlabel={Limite de caminhada \(R\) (m)}, ylabel={Estações (solução ótima)},
+  xtick={50,100,150,200,250}, ymin=0, ymax=22,
+  grid=major, grid style={gray!25},
+  legend pos=north east, legend cell align=left,
+  tick label style={font=\small}, label style={font=\small}, legend style={font=\small}
+]
+\addplot[azul, thick, mark=*] coordinates {(50,12) (100,7) (150,7) (200,5) (250,4)};
+\addlegendentry{C1}
+\addplot[laranja, thick, mark=square*] coordinates {(50,8) (100,6) (150,5) (200,5) (250,5)};
+\addlegendentry{C2}
+\addplot[black!65, thick, dashed, mark=triangle*] coordinates {(50,20) (100,13) (150,12) (200,10) (250,9)};
+\addlegendentry{Total}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\notamapa{Fonte: elaboração própria (2026).}
+\end{minipage}
+\medskip
+
+Nos dez cenários do campus, a relaxação linear deu exatamente o valor do ótimo inteiro, e o HiGHS resolveu cada um sem precisar ramificar (zero nós de branch-and-bound), em 2 a 4 ms. Como o guloso também chegou a esse valor em todos os casos, o limitante primal coincidiu com o dual, e a otimalidade está garantida pela própria relaxação. Com no máximo 15 demandas e 27 candidatos por área, o campus se comportou como as malhas pequenas da Tabela 1.
+
+O maior ganho ocorreu de 50 para 100 m, quando o total caiu de 20 para 13 estações. No C2, a solução para 50 m colocou uma estação em cada nó de demanda, por isso a maior caminhada é zero. De 100 para 150 m, só o C2 economizou uma estação; no C1, o mínimo continuou em sete. A solução do C1 calculada para 100 m também tem sete estações e, portanto, também é ótima para 150 m, mas com maior caminhada de 88,8 m em vez de 147,2 m. O solver devolveu a pior das duas porque o modelo só conta estações.
+
+Entre 150 e 250 m, a redução ficou toda no C1. No C2, cinco estações bastaram de 150 a 250 m, e o solver devolveu a mesma configuração nos três cenários. O guloso empatou com o ótimo em número de estações, embora tenha escolhido locais diferentes em alguns cenários. Na solução exata para 150 m, a caminhada média até a estação mais próxima foi de 71,7 m no C1 e 38,0 m no C2, contando cada edifício com o mesmo peso. As Figuras 2 e 3 mostram essa solução.
+
+\clearpage
+\subsection{Área 1 com limite de 150 m}
+\begingroup
+\SingleSpacing
+\noindent Figura 2 -- Rede de deslocamento, demandas e sete estações selecionadas no C1
+\begin{center}
+\includegraphics[width=\textwidth]{Figuras/mapa_C1_impressao.pdf}
+\end{center}
+\fonteMapa
+\legenda
+
+\medskip
+\noindent Quadro 2 -- Localização e atendimento das estações no C1\par\smallskip
+{\small
+\noindent\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Estação & Referência no mapa & Demandas atribuídas\\
+\midrule
+J04 & Entorno do Instituto de Arquitetura e Urbanismo & D04\\
+J07 & Entorno do Ginásio de Esporte & D07\\
+J16 & Caminho entre CAASO e Biblioteca da EESC & D01, D02, D15\\
+J17 & Caminho entre CAASO e Biblioteca Achille Bassi & D03, D05\\
+J25 & Caminho entre Biblioteca do IQSC e Engenharia Elétrica & D06, D08\\
+J26 & Caminho entre Engenharia Mecânica e Anfiteatro Jorge Caron & D09, D13, D14\\
+J27 & Caminho entre Hidráulica e Saneamento e Engenharia de Produção & D10, D11, D12\\
+\bottomrule
+\end{tabularx}
+\notamapa{Fonte: elaboração própria (2026).}
+}
+
+A maior caminhada do C1 é a do Bloco C da EESC (D02), com 147,24 m até J16. A mesma estação atende o bandejão da Área 1 (D15), a 62,2 m. As demandas D09 e D14 usam o mesmo nó da rede e, por isso, têm o mesmo percurso até J26. A lista completa dos pontos D está em \arquivo{pontos.csv}.
+\endgroup
+
+\clearpage
+\subsection{Área 2 com limite de 150 m}
+\begingroup
+\SingleSpacing
+\noindent Figura 3 -- Rede de deslocamento, demandas e cinco estações selecionadas no C2
+\begin{center}
+\includegraphics[width=\textwidth]{Figuras/mapa_C2_impressao.pdf}
+\end{center}
+\fonteMapa
+\legenda
+
+\medskip
+\noindent Quadro 3 -- Localização e atendimento das estações no C2\par\smallskip
+{\small
+\noindent\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Estação & Referência no mapa & Demandas atribuídas\\
+\midrule
+J03 & Entorno de Engenharia Aeronáutica & D03\\
+J04 & Entorno de Engenharia de Materiais e Manufatura & D04\\
+J06 & Entorno do IQSC & D05, D06\\
+J08 & Entorno de Engenharia de Computação & D01, D08\\
+J09 & Caminho entre a Biblioteca e o Restaurante Universitário & D02, D07\\
+\bottomrule
+\end{tabularx}
+\notamapa{Fonte: elaboração própria (2026).}
+}
+
+A estação J09 atende a Biblioteca (D02) a 107,56 m e o Restaurante Universitário (D07) a 66,85 m. A estação J08 atende o Bloco Didático (D01) a 67,00 m, além da própria Engenharia de Computação (D08). Aeronáutica (D03) e Materiais (D04) ficam a 306 m uma da outra e longe das demais, por isso cada uma precisa da sua estação em todos os cenários testados.
+\endgroup
+
+\clearpage
+\section{Conclusões}
+Para atender os pontos externos dos 23 edifícios escolhidos, o modelo precisou de pelo menos 12 estações a 150 m de caminhada, sete no C1 e cinco no C2. A maior redução ocorreu entre 50 e 100 m, quando o mínimo caiu de 20 para 13 estações. Com 250 m, nove bastaram. Esses resultados permitem comparar quantas instalações seriam necessárias para cada limite de caminhada.
+
+Nos cenários do campus, o método guloso encontrou o mesmo número de estações que o HiGHS, e a relaxação linear confirmou o mínimo. A malha sintética \(9\times10\) mostrou por que vale fazer essa conferência. Com 150 m, o guloso escolheu dez estações e o ótimo foi sete, um excesso de cerca de 43\%.
+
+Os pontos dos mapas servem para orientar uma vistoria. A caminhada foi medida a partir de um nó próximo de cada edifício, e a distância entre esse nó e a porta usada pelas pessoas ficou fora do cálculo. Em campo, seria preciso confirmar as entradas, as travessias e os portões, além da acessibilidade em trechos com escadas. A escolha final também depende de espaço na calçada, acesso para a equipe de coleta e dados de fluxo de pessoas e volume de recicláveis para dimensionar as lixeiras.
+
+O próximo passo seria cadastrar as estações existentes e refazer o cálculo para minimizar apenas as novas. Outra melhoria seria usar a distância como critério de desempate entre soluções com a mesma quantidade de estações. No C1, por exemplo, a configuração encontrada para o limite de 100 m também tem sete estações e reduz a maior caminhada de 147,2 m para 88,8 m em relação à configuração mostrada no mapa de 150 m.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{REFERÊNCIAS}
+\begin{center}
+\textbf{REFERÊNCIAS}
+\end{center}
+\begingroup
+\SingleSpacing
+\setlength{\baselineskip}{12pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\baselineskip}
+\urlstyle{same}
+\raggedright
+ARENALES, M.; ARMENTANO, V. A.; MORABITO, R.; YANASSE, H. H. \emph{Pesquisa operacional}. Rio de Janeiro: Campus/Elsevier, 2007.
+
+AREMU, A. S.; SULE, B. F.; DOWNS, J.; MIHELCIC, J. R. Framework to determine the optimal spatial location and number of municipal solid waste bins in a developing world urban neighborhood. \emph{Journal of Environmental Engineering}, [S. l.], v.~138, n.~6, p.~645--653, jun. 2012. \doi{10.1061/(ASCE)EE.1943-7870.0000513}. \consultaonline{https://ascelibrary.com/doi/10.1061/(ASCE)EE.1943-7870.0000513}
+
+BRASIL. Lei nº 12.305, de 2 de agosto de 2010. Institui a Política Nacional de Resíduos Sólidos; altera a Lei nº 9.605, de 12 de fevereiro de 1998; e dá outras providências. \emph{Diário Oficial da União}: seção 1, Brasília, DF, 3 ago. 2010. \consultaonline{https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12305.htm}
+
+CHURCH, R.; REVELLE, C. The maximal covering location problem. \emph{Papers of the Regional Science Association}, [S. l.], v.~32, n.~1, p.~101--118, dez. 1974. \doi{10.1007/BF01942293}. \consultaonline{https://link.springer.com/article/10.1007/BF01942293}
+
+DIJKSTRA, E. W. A note on two problems in connexion with graphs. \emph{Numerische Mathematik}, [S. l.], v.~1, p.~269--271, dez. 1959. \doi{10.1007/BF01386390}. \consultaonline{https://link.springer.com/article/10.1007/BF01386390}
+
+LEME, P. S.; MARTINS, J. L. G.; BRANDÃO, D. (org.). \emph{Guia prático para minimização e gerenciamento de resíduos}: USP São Carlos. São Carlos: USP Recicla; EESC-USP; CCSC-USP; SGA-USP, 2012. 80~p. ISBN 978-85-60591-60-2.
+
+NEVRLÝ, V.; \v{S}OMPLÁK, R.; SMEJKALOVÁ, V.; LIPOVSKÝ, T.; JADRNÝ, J. Location of municipal waste containers: trade-off between criteria. \emph{Journal of Cleaner Production}, [S. l.], v.~278, art.~123445, 2021. \doi{10.1016/j.jclepro.2020.123445}. \consultaonline{https://www.sciencedirect.com/science/article/pii/S0959652620334909}
+
+OPENSTREETMAP CONTRIBUTORS. \emph{OpenStreetMap: recortes cartográficos das Áreas 1 e 2 da USP São Carlos}. [S. l.], 2026. Dados cartográficos sob ODbL. \consultaonline{https://www.openstreetmap.org/}
+
+TOREGAS, C.; SWAIN, R.; REVELLE, C.; BERGMAN, L. The location of emergency service facilities. \emph{Operations Research}, [S. l.], v.~19, n.~6, p.~1363--1373, 1971. \doi{10.1287/opre.19.6.1363}. \consultaonline{https://pubsonline.informs.org/doi/10.1287/opre.19.6.1363}
+
+UNIVERSIDADE DE SÃO PAULO. Prefeitura do Campus USP de São Carlos. \emph{Localização}. São Carlos, [202-?]. \consultaonline{https://prefeitura.sc.usp.br/localizacao/}
+
+UNIVERSIDADE DE SÃO PAULO. Resolução nº 7465, de 11 de janeiro de 2018. Institui a Política Ambiental da Universidade de São Paulo. \emph{Diário Oficial do Estado de São Paulo}, São Paulo, 12 jan. 2018.\par
+\endgroup
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{APÊNDICE A -- Material para reprodução}
+\begin{center}
+\textbf{APÊNDICE A -- Material para reprodução}
+\end{center}
+O código, os dados e o notebook estão no repositório
+\url{https://github.com/Alulako/usp-coleta-seletiva-cobertura}.
+O repositório é público. Para clonar os arquivos, execute:
+
+\begin{SingleSpacing}
+\noindent{\small\verb|git clone https://github.com/Alulako/usp-coleta-seletiva-cobertura.git|}\par
+\end{SingleSpacing}
+
+Na pasta clonada, siga as instruções do \arquivo{README.md} para instalar as dependências e executar o estudo.
+
+Execute \arquivo{python estudo\_campus.py} na pasta do trabalho para regenerar as matrizes, as soluções, os mapas HTML e os percursos a partir dos recortes \arquivo{C1.osm} e \arquivo{C2.osm}. Em seguida, \arquivo{python Figuras/gerar\_mapas.py} (que usa a biblioteca ReportLab) gera os mapas em PDF usados nas Figuras 2 e 3. O notebook \arquivo{Cobertura\_USP\_simulado.ipynb} contém as malhas sintéticas da Tabela 1, a enumeração total da malha menor e o exemplo em que o guloso não é ótimo.
+
+O arquivo \arquivo{cenarios.csv} lista, para cada área e limite, as estações escolhidas pelos dois métodos, o valor da relaxação linear, o número de nós de branch-and-bound, o tempo e as caminhadas máxima e média. O arquivo \arquivo{percursos.csv} registra a estação atribuída a cada demanda, a distância e a sequência de nós do caminho. As matrizes de distância são gravadas com duas casas decimais, mas o solver usa os valores sem arredondamento. Como nenhuma distância fica a menos de 0,48 m de um dos limites testados, quem refizer as contas a partir dos arquivos CSV obtém a mesma matriz de cobertura.
+
+Os candidatos intermediários foram gerados percorrendo os pares de demandas na ordem dos identificadores, e essa ordem afeta quais pontos médios entram na lista. Os recortes originais podem ser obtidos pelas consultas à API do OpenStreetMap:
+\begin{itemize}
+  \item Área 1: \url{https://api.openstreetmap.org/api/0.6/map?bbox=-47.904,-22.010,-47.892,-21.998}
+  \item Área 2: \url{https://api.openstreetmap.org/api/0.6/map?bbox=-47.943,-22.013,-47.922,-21.989}
+\end{itemize}
+\end{document}
